@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACR TI-RADS Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 32px 16px;
+  }
+
+  .calc-wrapper {
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .calc-header {
+    background: linear-gradient(135deg, #1a3a5c 0%, #0d6efd 100%);
+    border-radius: 16px 16px 0 0;
+    padding: 28px 32px 22px;
+    color: #fff;
+  }
+
+  .calc-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.7rem;
+    letter-spacing: 0.01em;
+    margin-bottom: 4px;
+  }
+
+  .calc-header p {
+    font-size: 0.82rem;
+    opacity: 0.75;
+    font-weight: 300;
+  }
+
+  .calc-body {
+    background: #fff;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 8px 40px rgba(13,110,253,0.10);
+    padding: 0 0 24px 0;
+    overflow: hidden;
+  }
+
+  .section {
+    border-bottom: 1px solid #e9eef5;
+  }
+
+  .section:last-of-type {
+    border-bottom: none;
+  }
+
+  .section-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6c8ab5;
+    background: #f6f9ff;
+    padding: 10px 24px;
+    border-bottom: 1px solid #e9eef5;
+  }
+
+  .options {
+    padding: 14px 24px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid #d0daea;
+    border-radius: 8px;
+    padding: 7px 14px 7px 10px;
+    background: #fff;
+    color: #2d3a4e;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-weight: 400;
+    position: relative;
+    user-select: none;
+  }
+
+  .option-btn .pts {
+    background: #e9eef5;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #5a7099;
+    transition: background 0.18s, color 0.18s;
+    margin-left: 2px;
+  }
+
+  .option-btn:hover {
+    border-color: #0d6efd;
+    color: #0d6efd;
+    background: #f0f6ff;
+  }
+
+  .option-btn.selected {
+    border-color: #0d6efd;
+    background: #0d6efd;
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(13,110,253,0.18);
+  }
+
+  .option-btn.selected .pts {
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+  }
+
+  /* Score Panel */
+  .score-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin: 0 24px 0 24px;
+    padding: 20px 0 8px;
+  }
+
+  .score-box {
+    text-align: center;
+    padding: 18px 10px 14px;
+    border-radius: 12px;
+    background: #f6f9ff;
+    margin: 4px;
+  }
+
+  .score-box .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #6c8ab5;
+    margin-bottom: 6px;
+  }
+
+  .score-box .value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    color: #1a3a5c;
+    line-height: 1;
+  }
+
+  .score-box .sub {
+    font-size: 0.78rem;
+    color: #8aa0be;
+    margin-top: 4px;
+  }
+
+  /* TI-RADS Result */
+  .result-strip {
+    margin: 4px 28px 8px;
+    border-radius: 10px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .result-strip .badge {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    min-width: 80px;
+    text-align: center;
+    padding: 6px 14px;
+    border-radius: 8px;
+  }
+
+  .result-strip .rec {
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .result-strip .rec strong {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+  }
+
+  /* Color coding */
+  .tr1  { background: #eafaf1; color: #1a7c41; }
+  .tr1 .badge  { background: #c6f6d5; color: #1a7c41; }
+  .tr2  { background: #eafaf1; color: #1a7c41; }
+  .tr2 .badge  { background: #c6f6d5; color: #1a7c41; }
+  .tr3  { background: #fff8e1; color: #7c5a00; }
+  .tr3 .badge  { background: #fde68a; color: #7c5a00; }
+  .tr4  { background: #fff3e0; color: #a04000; }
+  .tr4 .badge  { background: #fcd8b0; color: #a04000; }
+  .tr5  { background: #fde8e8; color: #9b1c1c; }
+  .tr5 .badge  { background: #fbb5b5; color: #9b1c1c; }
+
+  /* Point breakdown */
+  .breakdown {
+    margin: 0 28px 8px;
+    font-size: 0.78rem;
+    color: #8aa0be;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .breakdown span {
+    background: #f0f4f8;
+    border-radius: 5px;
+    padding: 3px 8px;
+  }
+
+  .breakdown span b { color: #1a3a5c; }
+
+  /* Reset */
+  .reset-btn {
+    display: block;
+    margin: 12px 28px 0;
+    background: none;
+    border: 1.5px solid #d0daea;
+    border-radius: 8px;
+    color: #6c8ab5;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    padding: 7px 18px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .reset-btn:hover {
+    border-color: #0d6efd;
+    color: #0d6efd;
+    background: #f0f6ff;
+  }
+
+  /* Note strip */
+  .note {
+    margin: 12px 28px 0;
+    font-size: 0.72rem;
+    color: #aab8cc;
+    line-height: 1.5;
+    background: #f6f9ff;
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+</style>
+</head>
+<body>
+<div class="calc-wrapper">
+  <div class="calc-header">
+    <h1>ACR TI-RADS Calculator</h1>
+    <p>American College of Radiology — Thyroid Imaging Reporting & Data System (2017)</p>
+  </div>
+  <div class="calc-body">
+
+    <!-- 1. Composition -->
+    <div class="section">
+      <div class="section-title">1 · Composition</div>
+      <div class="options" id="g-composition">
+        <button class="option-btn" data-group="composition" data-pts="0" onclick="select(this)">Cystic / almost cystic <span class="pts">0</span></button>
+        <button class="option-btn" data-group="composition" data-pts="0" onclick="select(this)">Spongiform <span class="pts">0</span></button>
+        <button class="option-btn" data-group="composition" data-pts="1" onclick="select(this)">Mixed cystic & solid <span class="pts">1</span></button>
+        <button class="option-btn" data-group="composition" data-pts="2" onclick="select(this)">Solid / almost solid <span class="pts">2</span></button>
+      </div>
+    </div>
+
+    <!-- 2. Echogenicity -->
+    <div class="section">
+      <div class="section-title">2 · Echogenicity</div>
+      <div class="options" id="g-echogenicity">
+        <button class="option-btn" data-group="echogenicity" data-pts="0" onclick="select(this)">Anechoic <span class="pts">0</span></button>
+        <button class="option-btn" data-group="echogenicity" data-pts="1" onclick="select(this)">Hyperechoic / isoechoic <span class="pts">1</span></button>
+        <button class="option-btn" data-group="echogenicity" data-pts="2" onclick="select(this)">Hypoechoic <span class="pts">2</span></button>
+        <button class="option-btn" data-group="echogenicity" data-pts="3" onclick="select(this)">Very hypoechoic <span class="pts">3</span></button>
+      </div>
+    </div>
+
+    <!-- 3. Shape -->
+    <div class="section">
+      <div class="section-title">3 · Shape</div>
+      <div class="options" id="g-shape">
+        <button class="option-btn" data-group="shape" data-pts="0" onclick="select(this)">Wider than tall <span class="pts">0</span></button>
+        <button class="option-btn" data-group="shape" data-pts="3" onclick="select(this)">Taller than wide <span class="pts">3</span></button>
+      </div>
+    </div>
+
+    <!-- 4. Margin -->
+    <div class="section">
+      <div class="section-title">4 · Margin</div>
+      <div class="options" id="g-margin">
+        <button class="option-btn" data-group="margin" data-pts="0" onclick="select(this)">Smooth <span class="pts">0</span></button>
+        <button class="option-btn" data-group="margin" data-pts="0" onclick="select(this)">Ill-defined <span class="pts">0</span></button>
+        <button class="option-btn" data-group="margin" data-pts="2" onclick="select(this)">Lobulated / irregular <span class="pts">2</span></button>
+        <button class="option-btn" data-group="margin" data-pts="3" onclick="select(this)">Extra-thyroidal extension <span class="pts">3</span></button>
+      </div>
+    </div>
+
+    <!-- 5. Echogenic Foci -->
+    <div class="section">
+      <div class="section-title">5 · Echogenic Foci <small style="font-weight:300;font-size:0.9em;text-transform:none">(select all that apply)</small></div>
+      <div class="options" id="g-foci">
+        <button class="option-btn multi" data-group="foci" data-pts="0" onclick="multiSelect(this)">None / large comet-tail <span class="pts">0</span></button>
+        <button class="option-btn multi" data-group="foci" data-pts="1" onclick="multiSelect(this)">Macrocalcifications <span class="pts">1</span></button>
+        <button class="option-btn multi" data-group="foci" data-pts="1" onclick="multiSelect(this)">Peripheral (rim) calcifications <span class="pts">1</span></button>
+        <button class="option-btn multi" data-group="foci" data-pts="3" onclick="multiSelect(this)">Punctate echogenic foci <span class="pts">3</span></button>
+      </div>
+    </div>
+
+    <!-- Score panel -->
+    <div class="score-panel">
+      <div class="score-box">
+        <div class="label">Total Points</div>
+        <div class="value" id="total-pts">0</div>
+        <div class="sub">ACR TI-RADS score</div>
+      </div>
+      <div class="score-box">
+        <div class="label">TI-RADS Level</div>
+        <div class="value" id="tr-level">TR1</div>
+        <div class="sub" id="tr-risk">Benign</div>
+      </div>
+    </div>
+
+    <div class="result-strip tr1" id="result-strip">
+      <div class="badge" id="result-badge">TR1</div>
+      <div class="rec">
+        <strong id="rec-head">No malignancy risk</strong>
+        <span id="rec-body">No FNA or follow-up needed.</span>
+      </div>
+    </div>
+
+    <div class="breakdown" id="breakdown"></div>
+
+    <button class="reset-btn" onclick="resetAll()">↺ Reset Calculator</button>
+
+    <div class="note">
+      <strong>FNA thresholds (ACR TI-RADS 2017):</strong>
+      TR1–TR2: No FNA. &nbsp;|&nbsp;
+      TR3: FNA if ≥ 2.5 cm; follow-up if ≥ 1.5 cm. &nbsp;|&nbsp;
+      TR4: FNA if ≥ 1.5 cm; follow-up if ≥ 1 cm. &nbsp;|&nbsp;
+      TR5: FNA if ≥ 1 cm; follow-up if ≥ 0.5 cm.
+    </div>
+  </div>
+</div>
+
+<script>
+  const state = {
+    composition: null,
+    echogenicity: null,
+    shape: null,
+    margin: null,
+    foci: []
+  };
+
+  const labels = {
+    composition: 'Composition',
+    echogenicity: 'Echogenicity',
+    shape: 'Shape',
+    margin: 'Margin',
+    foci: 'Echogenic Foci'
+  };
+
+  const trData = {
+    0: { level:'TR1', risk:'Benign', cls:'tr1', head:'No malignancy risk', body:'No FNA or follow-up needed.' },
+    1: { level:'TR1', risk:'Benign', cls:'tr1', head:'No malignancy risk', body:'No FNA or follow-up needed.' },
+    2: { level:'TR2', risk:'Not suspicious', cls:'tr2', head:'Not suspicious', body:'No FNA or follow-up needed.' },
+    3: { level:'TR3', risk:'Mildly suspicious (~5%)', cls:'tr3', head:'Mildly suspicious', body:'FNA if ≥ 2.5 cm. Follow-up if ≥ 1.5 cm.' },
+    4: { level:'TR3', risk:'Mildly suspicious (~5%)', cls:'tr3', head:'Mildly suspicious', body:'FNA if ≥ 2.5 cm. Follow-up if ≥ 1.5 cm.' },
+    5: { level:'TR4', risk:'Moderately suspicious (~5–15%)', cls:'tr4', head:'Moderately suspicious', body:'FNA if ≥ 1.5 cm. Follow-up if ≥ 1 cm.' },
+    6: { level:'TR4', risk:'Moderately suspicious (~5–15%)', cls:'tr4', head:'Moderately suspicious', body:'FNA if ≥ 1.5 cm. Follow-up if ≥ 1 cm.' },
+    7: { level:'TR5', risk:'Highly suspicious (>15%)', cls:'tr5', head:'Highly suspicious', body:'FNA if ≥ 1 cm. Follow-up if ≥ 0.5 cm.' }
+  };
+
+  function getTRData(pts) {
+    if (pts >= 7) return trData[7];
+    if (pts >= 5) return trData[5];
+    if (pts >= 3) return trData[3];
+    if (pts === 2) return trData[2];
+    if (pts === 1) return trData[1];
+    return trData[0];
+  }
+
+  function select(btn) {
+    const group = btn.dataset.group;
+    // deselect all in group
+    document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state[group] = parseInt(btn.dataset.pts);
+    update();
+  }
+
+  function multiSelect(btn) {
+    btn.classList.toggle('selected');
+    // rebuild foci array
+    state.foci = [];
+    document.querySelectorAll('[data-group="foci"].selected').forEach(b => {
+      state.foci.push(parseInt(b.dataset.pts));
+    });
+    // "None" is mutually exclusive
+    const noneBtn = document.querySelectorAll('[data-group="foci"]')[0];
+    if (btn === noneBtn && btn.classList.contains('selected')) {
+      document.querySelectorAll('[data-group="foci"]').forEach(b => { if(b !== noneBtn) b.classList.remove('selected'); });
+      state.foci = [0];
+    } else if (btn !== noneBtn && btn.classList.contains('selected')) {
+      noneBtn.classList.remove('selected');
+      state.foci = state.foci.filter(x => true); // already rebuilt
+    }
+    update();
+  }
+
+  function update() {
+    let total = 0;
+    const parts = [];
+
+    ['composition','echogenicity','shape','margin'].forEach(k => {
+      if (state[k] !== null) {
+        total += state[k];
+        parts.push({ label: labels[k], pts: state[k] });
+      }
+    });
+
+    // Foci: take highest if any positive selected
+    const fociPts = state.foci.length ? Math.max(...state.foci) : 0;
+    total += fociPts;
+    if (state.foci.length) parts.push({ label: 'Echogenic Foci', pts: fociPts });
+
+    const d = getTRData(total);
+
+    document.getElementById('total-pts').textContent = total;
+    document.getElementById('tr-level').textContent = d.level;
+    document.getElementById('tr-risk').textContent = d.risk;
+
+    const strip = document.getElementById('result-strip');
+    strip.className = 'result-strip ' + d.cls;
+    document.getElementById('result-badge').textContent = d.level;
+    document.getElementById('rec-head').textContent = d.head;
+    document.getElementById('rec-body').textContent = d.body;
+
+    // breakdown
+    const bd = document.getElementById('breakdown');
+    if (parts.length === 0) { bd.innerHTML = ''; return; }
+    bd.innerHTML = parts.map(p =>
+      `<span>${p.label}: <b>${p.pts} pt${p.pts !== 1 ? 's' : ''}</b></span>`
+    ).join('');
+  }
+
+  function resetAll() {
+    ['composition','echogenicity','shape','margin','foci'].forEach(g => {
+      document.querySelectorAll(`[data-group="${g}"]`).forEach(b => b.classList.remove('selected'));
+    });
+    state.composition = null;
+    state.echogenicity = null;
+    state.shape = null;
+    state.margin = null;
+    state.foci = [];
+    document.getElementById('total-pts').textContent = '0';
+    document.getElementById('tr-level').textContent = 'TR1';
+    document.getElementById('tr-risk').textContent = 'Benign';
+    document.getElementById('result-strip').className = 'result-strip tr1';
+    document.getElementById('result-badge').textContent = 'TR1';
+    document.getElementById('rec-head').textContent = 'No malignancy risk';
+    document.getElementById('rec-body').textContent = 'No FNA or follow-up needed.';
+    document.getElementById('breakdown').innerHTML = '';
+  }
+</script>
+</body>
+</html>
